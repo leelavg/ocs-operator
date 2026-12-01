@@ -1,0 +1,32 @@
+name: Runner inspection
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-runner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+        with:
+          persist-credentials: false
+
+      - name: Show runner basics
+        run: |
+          uname -a
+          cat /etc/os-release
+          df -h "$GITHUB_WORKSPACE"
+          for tool in go oc operator-sdk make docker podman; do
+            command -v "$tool" || true
+          done
+
+      - name: Open SSH session
+        uses: owenthereal/action-upterm@v2.8.1
+        timeout-minutes: 180
+        with:
+          limit-access-to-actor: true
+          wait-timeout-minutes: 60
